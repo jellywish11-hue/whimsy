@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SERAPHIC WHIMSY // BOOTH</title>
+  <style>
+    :root {
+      --bg-cream: #fff1d9;
+      --accent-turq: #65d5d0;
+      --accent-pink: #f5afc9;
+      --accent-butter: #f6d98c;
+      --ink-dark: #222638;
+      --ink-muted: #5b627a;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --border-soft: rgba(34, 38, 56, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(101, 213, 208, 0.35), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(245, 175, 201, 0.38), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(246, 217, 140, 0.42), transparent 50%),
+        var(--bg-cream);
+      color: var(--ink-dark);
+      padding: 18px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(34, 38, 56, 0.06);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .steps-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-dark);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-pill.active {
+      background: var(--ink-dark);
+      color: #fff1d9;
+      border-color: var(--ink-dark);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(34, 38, 56, 0.06);
+    }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 540px;
+      background: #141724;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(34, 38, 56, 0.16);
+    }
+
+    video, canvas.live-layer {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 23, 36, 0.78);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .camera-overlay.hidden {
+      display: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button, .file-btn {
+      border: 1.5px solid var(--ink-dark);
+      background: #ffffff;
+      color: var(--ink-dark);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: var(--accent-turq);
+    }
+
+    button.pink {
+      background: var(--accent-pink);
+    }
+
+    button.butter {
+      background: var(--accent-butter);
+    }
+
+    button:hover, .file-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .section-block {
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      color: var(--ink-muted);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip.selected {
+      background: var(--accent-butter);
+      box-shadow: 0 2px 0 var(--ink-dark);
+    }
+
+    .status-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      min-height: 18px;
+    }
+
+    .booth-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 540px;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--ink-dark);
+      touch-action: none;
+    }
+
+    #boothCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header">
+      <div>
+        <h1 class="brand-title">SERAPHIC WHIMSY // BOOTH</h1>
+        <p class="brand-sub">3-Step Whimsy Photo Booth — Capture, Frame, Stickers &amp; PNG Export</p>
+      </div>
+      <div class="steps-bar">
+        <button class="step-pill active" data-step="1" onclick="goStep(1)">1. Capture</button>
+        <button class="step-pill" data-step="2" onclick="goStep(2)">2. Frame &amp; Backdrop</button>
+        <button class="step-pill" data-step="3" onclick="goStep(3)">3. Stickers &amp; Export</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <span class="section-label">Live Capture / Source</span>
+        <div class="stage-box" id="stageBox">
+          <video id="videoEl" autoplay playsinline muted></video>
+          <div class="camera-overlay" id="cameraOverlay">
+            <div style="font-size: 16px; font-weight: 800;">Camera Ready on Demand</div>
+            <div style="font-size: 12px; max-width: 280px; opacity: 0.9;" id="cameraMsg">
+              Open in a top-level browser tab (Safari or Chrome) and tap Enable Camera, or load photos directly.
+            </div>
+            <div class="btn-row" style="justify-content: center; margin-top: 4px;">
+              <button class="primary" type="button" onclick="startCamera()">Enable Camera</button>
+              <label class="file-btn" for="photoInput">Upload Photos</label>
+              <button class="butter" type="button" onclick="loadSamplePhoto()">Try Sample</button>
+            </div>
+          </div>
+        </div>
+
+        <input id="photoInput" type="file" accept="image/*" multiple onchange="handleFiles(event)" />
+
+        <div class="btn-row">
+          <button class="primary" type="button" onclick="startCamera()">Enable Camera</button>
+          <button class="pink" type="button" onclick="captureShot()">Snap Photo</button>
+          <label class="file-btn" for="photoInput">Upload Photos</label>
+          <button class="butter" type="button" onclick="loadSamplePhoto()">Try Sample</button>
+          <button type="button" onclick="stopCamera()">Stop Cam</button>
+        </div>
+
+        <div class="status-note" id="statusNote">Ready. Choose Enable Camera, Upload Photos, or Try Sample.</div>
+      </div>
+
+      <div class="panel">
+        <div class="section-block">
+          <span class="section-label">1. Whimsy Frame</span>
+          <div class="chip-group" id="frameChips"></div>
+        </div>
+
+        <div class="section-block">
+          <span class="section-label">2. Soft Feather &amp; Backdrop</span>
+          <div class="chip-group" id="bgChips"></div>
+          <div class="btn-row">
+            <button type="button" onclick="toggleSoftFeather()" id="featherBtn">Soft Feather: ON</button>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <span class="section-label">3. Cam &amp; Halo Filter</span>
+          <div class="chip-group" id="filterChips"></div>
+        </div>
+
+        <div class="section-block">
+          <span class="section-label">4. ASCII &amp; Silver Whimsy Stickers (Drag to Move)</span>
+          <div class="chip-group" id="stickerChips"></div>
+          <div class="btn-row">
+            <button type="button" onclick="scaleSelectedSticker(0.15)">Size +</button>
+            <button type="button" onclick="scaleSelectedSticker(-0.15)">Size -</button>
+            <button type="button" onclick="rotateSelectedSticker(15)">Rotate +15°</button>
+            <button type="button" onclick="deleteSelectedSticker()">Remove Sticker</button>
+          </div>
+        </div>
+
+        <div class="booth-canvas-wrap">
+          <canvas id="boothCanvas" width="900" height="1200"></canvas>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" type="button" onclick="exportPNG()" style="flex: 1; justify-content: center;">
+            Download PNG
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FRAMES = [
+      { id: "cloud", name: "Pastel Cloud Cottage", border: "#f5afc9", inner: "#fff1d9", tag: "CLOUD COTTAGE" },
+      { id: "starlight", name: "Botanical Starlight", border: "#65d5d0", inner: "#f4fbfa", tag: "STARLIGHT BOTANICAL" },
+      { id: "quilt", name: "Merry-Go-Round Quilt", border: "#f6d98c", inner: "#fffaf0", tag: "MERRY-GO-ROUND" },
+      { id: "wing", name: "Seraphic Wing Postcard", border: "#d8c8ff", inner: "#fdfaff", tag: "SERAPHIC WING" }
+    ];
+
+    const BACKDROPS = [
+      { id: "original", name: "Original BG", color: null },
+      { id: "white", name: "Pure White", color: "#ffffff" },
+      { id: "turq", name: "Turquoise Mist", color: "#dff7f5" },
+      { id: "sky", name: "Baby Sky", color: "#e3f2ff" },
+      { id: "pink", name: "Petal Pink", color: "#fde7f0" },
+      { id: "lavender", name: "Lavender Lace", color: "#efe9ff" }
+    ];
+
+    const FILTERS = [
+      { id: "none", name: "Clean Cam" },
+      { id: "flash-strong", name: "Flash Strong" },
+      { id: "flash-soft", name: "Flash Soft" },
+      { id: "white-halo", name: "White Halo" }
+    ];
+
+    const STICKER_PRESETS = [
+      { label: "✦ ASCII Star", text: "✦˚ · . ♡ . · ˚✦", color: "#222638" },
+      { label: "☾ Silver Moon", text: "☾ *:･ﾟ✧", color: "#5d6785" },
+      { label: "♡ Whimsy Tag", text: "SERAPHIC // 2026", color: "#222638" },
+      { label: "✿ Wing Sparkle", text: "｡･:*:･ﾟ★,｡･:*:･ﾟ☆", color: "#3b425c" }
+    ];
+
+    const state = {
+      step: 1,
+      frameId: "cloud",
+      bgId: "original",
+      softFeather: true,
+      filterId: "flash-soft",
+      photoImg: null,
+      stream: null,
+      stickers: [
+        { id: 1, text: "✦˚ · . ♡ . · ˚✦", x: 450, y: 150, scale: 1, rot: 0, color: "#222638" }
+      ],
+      selectedStickerId: 1,
+      draggingId: null,
+      dragOffsetX: 0,
+      dragOffsetY: 0
+    };
+
+    const videoEl = document.getElementById("videoEl");
+    const cameraOverlay = document.getElementById("cameraOverlay");
+    const cameraMsg = document.getElementById("cameraMsg");
+    const statusNote = document.getElementById("statusNote");
+    const boothCanvas = document.getElementById("boothCanvas");
+    const ctx = boothCanvas.getContext("2d");
+
+    function setStatus(msg) {
+      statusNote.textContent = msg;
+    }
+
+    function goStep(stepNum) {
+      state.step = stepNum;
+      document.querySelectorAll(".step-pill").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.step) === stepNum);
+      });
+    }
+
+    function renderChips() {
+      const frameChips = document.getElementById("frameChips");
+      frameChips.innerHTML = "";
+      FRAMES.forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.frameId === f.id ? " selected" : "");
+        b.textContent = f.name;
+        b.onclick = () => {
+          state.frameId = f.id;
+          renderChips();
+          drawBooth();
+        };
+        frameChips.appendChild(b);
+      });
+
+      const bgChips = document.getElementById("bgChips");
+      bgChips.innerHTML = "";
+      BACKDROPS.forEach((bg) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.bgId === bg.id ? " selected" : "");
+        b.textContent = bg.name;
+        b.onclick = () => {
+          state.bgId = bg.id;
+          renderChips();
+          drawBooth();
+        };
+        bgChips.appendChild(b);
+      });
+
+      const filterChips = document.getElementById("filterChips");
+      filterChips.innerHTML = "";
+      FILTERS.forEach((fl) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.filterId === fl.id ? " selected" : "");
+        b.textContent = fl.name;
+        b.onclick = () => {
+          state.filterId = fl.id;
+          renderChips();
+          drawBooth();
+        };
+        filterChips.appendChild(b);
+      });
+
+      const stickerChips = document.getElementById("stickerChips");
+      stickerChips.innerHTML = "";
+      STICKER_PRESETS.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = st.label;
+        b.onclick = () => {
+          const newId = Date.now() + idx;
+          state.stickers.push({
+            id: newId,
+            text: st.text,
+            x: 450,
+            y: 320 + (state.stickers.length * 45) % 450,
+            scale: 1,
+            rot: 0,
+            color: st.color
+          });
+          state.selectedStickerId = newId;
+          drawBooth();
+        };
+        stickerChips.appendChild(b);
+      });
+    }
+
+    function toggleSoftFeather() {
+      state.softFeather = !state.softFeather;
+      document.getElementById("featherBtn").textContent =
+        "Soft Feather: " + (state.softFeather ? "ON" : "OFF");
+      drawBooth();
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraMsg.textContent =
+          "Camera API is unavailable here. Open in Safari or Chrome directly, or use Upload Photos / Try Sample.";
+        setStatus("Camera unavailable in this context. Use Upload Photos or Try Sample.");
+        return;
+      }
+
+      const attempts = [
+        { video: true, audio: false },
+        { video: { facingMode: { ideal: "user" } }, audio: false },
+        { video: { facingMode: "environment" }, audio: false }
+      ];
+
+      stopCamera();
+
+      for (const constraints of attempts) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          state.stream = stream;
+          videoEl.srcObject = stream;
+          await videoEl.play();
+          cameraOverlay.classList.add("hidden");
+          setStatus("Live camera enabled. Tap Snap Photo to capture.");
+          return;
+        } catch (err) {
+          if (err && err.name === "NotAllowedError") {
+            cameraMsg.textContent =
+              "Camera permission was blocked or denied. Open directly in Safari/Chrome and allow Camera access.";
+            setStatus("Camera permission denied (NotAllowedError).");
+            return;
+          }
+        }
+      }
+
+      cameraMsg.textContent =
+        "Could not start camera inside this embedded view. Open directly in Safari/Chrome or use Upload Photos.";
+      setStatus("Could not start live camera. Try opening directly in Safari or Chrome.");
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach((t) => t.stop());
+        state.stream = null;
+      }
+    }
+
+    function captureShot() {
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = 900;
+      tempCanvas.height = 1200;
+      const tctx = tempCanvas.getContext("2d");
+
+      if (videoEl.readyState >= 2 && state.stream) {
+        const vw = videoEl.videoWidth || 900;
+        const vh = videoEl.videoHeight || 1200;
+        const targetRatio = 900 / 1200;
+        const srcRatio = vw / vh;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (srcRatio > targetRatio) {
+          sw = vh * targetRatio;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / targetRatio;
+          sy = (vh - sh) / 2;
+        }
+        tctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, 900, 1200);
+        const img = new Image();
+        img.onload = () => {
+          state.photoImg = img;
+          goStep(2);
+          drawBooth();
+          setStatus("Photo captured! Customize frame, backdrop, filter, and stickers.");
+        };
+        img.src = tempCanvas.toDataURL("image/png");
+      } else {
+        loadSamplePhoto();
+      }
+    }
+
+    function handleFiles(event) {
+      const files = event.target.files;
+      if (!files || !files.length) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          state.photoImg = img;
+          cameraOverlay.classList.add("hidden");
+          goStep(2);
+          drawBooth();
+          setStatus("Loaded photo: " + files[0].name);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(files[0]);
+    }
+
+    function loadSamplePhoto() {
+      const c = document.createElement("canvas");
+      c.width = 900;
+      c.height = 1200;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 900, 1200);
+      grad.addColorStop(0, "#ffe6f0");
+      grad.addColorStop(0.5, "#fff5db");
+      grad.addColorStop(1, "#dcf7f5");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 900, 1200);
+
+      g.fillStyle = "rgba(255,255,255,0.75)";
+      g.beginPath();
+      g.arc(450, 540, 220, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = "#222638";
+      g.font = "bold 42px sans-serif";
+      g.textAlign = "center";
+      g.fillText("SERAPHIC WHIMSY", 450, 525);
+      g.font = "24px sans-serif";
+      g.fillStyle = "#5b627a";
+      g.fillText("SAMPLE BOOTH SHOT", 450, 575);
+
+      const img = new Image();
+      img.onload = () => {
+        state.photoImg = img;
+        goStep(2);
+        drawBooth();
+        setStatus("Sample photo loaded.");
+      };
+      img.src = c.toDataURL("image/png");
+    }
+
+    function drawBooth() {
+      const frame = FRAMES.find((f) => f.id === state.frameId) || FRAMES[0];
+      const bg = BACKDROPS.find((b) => b.id === state.bgId) || BACKDROPS[0];
+
+      ctx.clearRect(0, 0, boothCanvas.width, boothCanvas.height);
+
+      ctx.fillStyle = frame.border;
+      ctx.fillRect(0, 0, 900, 1200);
+
+      const padX = 56;
+      const padTop = 76;
+      const padBottom = 140;
+      const innerW = 900 - padX * 2;
+      const innerH = 1200 - padTop - padBottom;
+
+      ctx.fillStyle = bg.color || frame.inner;
+      ctx.fillRect(padX, padTop, innerW, innerH);
+
+      if (state.photoImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(padX, padTop, innerW, innerH, 24);
+        ctx.clip();
+
+        if (state.softFeather) {
+          ctx.shadowColor = "rgba(255, 255, 255, 0.85)";
+          ctx.shadowBlur = 32;
+        }
+
+        const iw = state.photoImg.width;
+        const ih = state.photoImg.height;
+        const targetRatio = innerW / innerH;
+        const imgRatio = iw / ih;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (imgRatio > targetRatio) {
+          sw = ih * targetRatio;
+          sx = (iw - sw) / 2;
+        } else {
+          sh = iw / targetRatio;
+          sy = (ih - sh) / 2;
+        }
+        ctx.drawImage(state.photoImg, sx, sy, sw, sh, padX, padTop, innerW, innerH);
+
+        if (state.filterId === "flash-strong") {
+          ctx.fillStyle = "rgba(255, 248, 232, 0.24)";
+          ctx.fillRect(padX, padTop, innerW, innerH);
+        } else if (state.filterId === "flash-soft") {
+          ctx.fillStyle = "rgba(255, 252, 245, 0.14)";
+          ctx.fillRect(padX, padTop, innerW, innerH);
+        } else if (state.filterId === "white-halo") {
+          const rad = ctx.createRadialGradient(450, 560, 80, 450, 560, 480);
+          rad.addColorStop(0, "rgba(255,255,255,0)");
+          rad.addColorStop(1, "rgba(255,255,255,0.52)");
+          ctx.fillStyle = rad;
+          ctx.fillRect(padX, padTop, innerW, innerH);
+        }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#5b627a";
+        ctx.font = "bold 28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Snap, Upload, or Try Sample", 450, 580);
+      }
+
+      ctx.strokeStyle = "#222638";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(padX, padTop, innerW, innerH);
+
+      ctx.fillStyle = "#222638";
+      ctx.font = "bold 26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("SERAPHIC WHIMSY // " + frame.tag, 450, 1118);
+
+      state.stickers.forEach((st) => {
+        ctx.save();
+        ctx.translate(st.x, st.y);
+        ctx.rotate((st.rot * Math.PI) / 180);
+        ctx.scale(st.scale, st.scale);
+        ctx.font = "bold 32px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = st.color;
+        ctx.fillText(st.text, 0, 0);
+
+        if (st.id === state.selectedStickerId) {
+          ctx.strokeStyle = "#222638";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(-190, -28, 380, 56);
+        }
+        ctx.restore();
+      });
+    }
+
+    function getCanvasCoords(e) {
+      const rect = boothCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * boothCanvas.width,
+        y: ((clientY - rect.top) / rect.height) * boothCanvas.height
+      };
+    }
+
+    boothCanvas.addEventListener("pointerdown", (e) => {
+      const pt = getCanvasCoords(e);
+      for (let i = state.stickers.length - 1; i >= 0; i--) {
+        const st = state.stickers[i];
+        if (Math.abs(pt.x - st.x) <= 190 * st.scale && Math.abs(pt.y - st.y) <= 36 * st.scale) {
+          state.selectedStickerId = st.id;
+          state.draggingId = st.id;
+          state.dragOffsetX = pt.x - st.x;
+          state.dragOffsetY = pt.y - st.y;
+          boothCanvas.setPointerCapture(e.pointerId);
+          drawBooth();
+          return;
+        }
+      }
+      drawBooth();
+    });
+
+    boothCanvas.addEventListener("pointermove", (e) => {
+      if (!state.draggingId) return;
+      const pt = getCanvasCoords(e);
+      const st = state.stickers.find((s) => s.id === state.draggingId);
+      if (st) {
+        st.x = pt.x - state.dragOffsetX;
+        st.y = pt.y - state.dragOffsetY;
+        drawBooth();
+      }
+    });
+
+    boothCanvas.addEventListener("pointerup", () => {
+      state.draggingId = null;
+    });
+
+    function scaleSelectedSticker(delta) {
+      const st = state.stickers.find((s) => s.id === state.selectedStickerId);
+      if (!st) return;
+      st.scale = Math.max(0.4, Math.min(2.5, Number((st.scale + delta).toFixed(2))));
+      drawBooth();
+    }
+
+    function rotateSelectedSticker(deg) {
+      const st = state.stickers.find((s) => s.id === state.selectedStickerId);
+      if (!st) return;
+      st.rot = (st.rot + deg) % 360;
+      drawBooth();
+    }
+
+    function deleteSelectedSticker() {
+      state.stickers = state.stickers.filter((s) => s.id !== state.selectedStickerId);
+      state.selectedStickerId = state.stickers.length ? state.stickers[0].id : null;
+      drawBooth();
+    }
+
+    function exportPNG() {
+      const prevSel = state.selectedStickerId;
+      state.selectedStickerId = null;
+      drawBooth();
+      const link = document.createElement("a");
+      link.download = "seraphic-whimsy-booth.png";
+      link.href = boothCanvas.toDataURL("image/png");
+      link.click();
+      state.selectedStickerId = prevSel;
+      drawBooth();
+      goStep(3);
+      setStatus("Exported seraphic-whimsy-booth.png");
+    }
+
+    renderChips();
+    drawBooth();
+  </script>
+</body>
+</html>
